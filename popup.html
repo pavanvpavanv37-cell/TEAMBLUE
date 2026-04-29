@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavacha</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="shield-wrap">
+          <div class="header-shield">🛡️</div>
+          <div class="shield-glow"></div>
+        </div>
+        <div>
+          <div class="app-name">Kavacha</div>
+          <div class="app-sub">Threat Intelligence</div>
+        </div>
+      </div>
+      <div class="status-dot" id="status-dot"></div>
+    </header>
+
+    <!-- Toggle -->
+    <div class="toggle-row">
+      <span class="toggle-label">Protection Active</span>
+      <label class="toggle">
+        <input type="checkbox" id="protection-toggle" checked>
+        <span class="toggle-track">
+          <span class="toggle-thumb"></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Scan URL -->
+    <div class="scan-section">
+      <div class="section-label">Manual URL Scan</div>
+      <div class="scan-input-wrap">
+        <input type="text" id="scan-input" class="scan-input" placeholder="https://example.com/file.apk">
+        <button id="scan-btn" class="scan-btn">⚡ Scan</button>
+      </div>
+    </div>
+
+    <!-- Result card -->
+    <div class="result-card" id="result-card" style="display:none">
+      <div class="rc-header">
+        <span id="rc-icon">🛡️</span>
+        <div>
+          <div class="rc-status" id="rc-status">—</div>
+          <div class="rc-domain" id="rc-domain">—</div>
+        </div>
+        <div class="rc-score-wrap">
+          <div class="rc-score" id="rc-score">0</div>
+          <div class="rc-score-label">/100</div>
+        </div>
+      </div>
+      <div id="rc-reasons"></div>
+    </div>
+
+    <!-- Scanning indicator -->
+    <div class="scanning-row" id="scanning-row" style="display:none">
+      <div class="mini-rings">
+        <div class="mini-ring"></div>
+        <div class="mini-ring"></div>
+      </div>
+      <span id="scanning-text">Scanning...</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Visited</div>
+      </div>
+      <div class="stat-card stat-safe">
+        <div class="stat-num" id="stat-safe">0</div>
+        <div class="stat-label">Safe</div>
+      </div>
+      <div class="stat-card stat-danger">
+        <div class="stat-num" id="stat-danger">0</div>
+        <div class="stat-label">Harmful</div>
+      </div>
+      <div class="stat-card stat-warn">
+        <div class="stat-num" id="stat-warn">0</div>
+        <div class="stat-label">Suspicious</div>
+      </div>
+    </div>
+
+    <!-- Search History (last 5 shown, 30 stored) -->
+    <div class="section-label" style="margin-top:16px">Recent Activity</div>
+    <div id="search-history-list" class="reports-list">
+      <div class="empty-reports">No activity yet</div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="section-label" style="margin-top:16px">Activity Details</div>
+    <div id="reports-list" class="reports-list">
+      <div class="empty-reports">No activity details yet</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <button class="footer-btn" id="open-settings">⚙️ Settings</button>
+      <button class="footer-btn" id="clear-reports">🗑️ Clear</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavacha — Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #060a12;
+      color: #e8edf5;
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,120,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,120,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+    .container { max-width: 580px; margin: 0 auto; position: relative; }
+
+    .page-header {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 36px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0,120,255,0.12);
+    }
+    .header-icon { font-size: 40px; filter: drop-shadow(0 0 12px rgba(0,120,255,0.8)); }
+    .page-title { font-size: 28px; font-weight: 800; color: white; }
+    .page-sub { font-size: 12px; color: rgba(0,212,255,0.6); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+
+    .section {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+      color: rgba(0,212,255,0.6); font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 16px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); margin-bottom: 6px; display: block; }
+    .field-hint { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: white;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: rgba(0,120,255,0.4); }
+    input::placeholder { color: rgba(255,255,255,0.2); }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-info { flex: 1; }
+    .toggle-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .toggle-desc { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+    .toggle { cursor: pointer; }
+    .toggle input { display: none; }
+    .toggle-track {
+      display: block; width: 44px; height: 24px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px; position: relative;
+      transition: background 0.3s;
+    }
+    .toggle input:checked + .toggle-track { background: rgba(0,120,255,0.7); }
+    .toggle-thumb {
+      position: absolute; top: 4px; left: 4px;
+      width: 16px; height: 16px;
+      background: white; border-radius: 50%;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+    /* Reports table */
+    .reports-table { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th {
+      text-align: left; padding: 8px 10px;
+      color: rgba(255,255,255,0.3); font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: 'JetBrains Mono', monospace; color: rgba(255,255,255,0.6); }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+    }
+    .badge-safe { background: rgba(34,197,94,0.15); color: #22c55e; }
+    .badge-suspicious { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .badge-dangerous { background: rgba(239,68,68,0.15); color: #ef4444; }
+    .empty-msg { text-align: center; padding: 20px; color: rgba(255,255,255,0.2); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 20px; border-radius: 10px; border: none;
+      font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0056cc, #0078ff); color: white; box-shadow: 0 2px 12px rgba(0,120,255,0.3); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(0,120,255,0.4); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+    .btn-danger:hover { background: rgba(239,68,68,0.2); }
+    .btn-ghost { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.08); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); color: white; }
+
+    .save-toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: rgba(34,197,94,0.15);
+      border: 1px solid rgba(34,197,94,0.3);
+      color: #22c55e; padding: 10px 20px;
+      border-radius: 10px; font-size: 13px; font-weight: 600;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+      z-index: 999;
+    }
+    .save-toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <div class="header-icon">🛡️</div>
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-sub">Kavacha Configuration</div>
+      </div>
+    </div>
+
+    <!-- API Configuration -->
+    <div class="section">
+      <div class="section-title">🔑 API Configuration</div>
+      <div class="field">
+        <label class="field-label">VirusTotal API Key</label>
+        <input type="password" id="api-key" placeholder="Enter your VirusTotal API key...">
+        <div class="field-hint">Get a free key at virustotal.com — without a key, demo mode is used</div>
+      </div>
+    </div>
+
+    <!-- Protection Settings -->
+    <div class="section">
+      <div class="section-title">🛡️ Protection Settings</div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Enable Protection</div>
+          <div class="toggle-desc">Monitor and scan download links automatically</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-enabled" checked>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Browser Notifications</div>
+          <div class="toggle-desc">Show system notifications for threats</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-notifications" checked>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Auto-Block Dangerous Downloads</div>
+          <div class="toggle-desc">Automatically block downloads with score &gt; 60</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-autoblock">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="save-btn">💾 Save Settings</button>
+    </div>
+
+    <!-- Reports -->
+    <div class="section" style="margin-top:24px">
+      <div class="section-title">📋 Scan Reports</div>
+      <div class="reports-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Target</th>
+              <th>Score</th>
+              <th>Source</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="reports-body">
+            <tr><td colspan="5" class="empty-msg">No reports yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger" id="clear-btn">🗑️ Clear All Reports</button>
+        <button class="btn btn-ghost" id="export-btn">⬇️ Export JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="save-toast" id="save-toast">✅ Settings saved!</div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
